@@ -1,0 +1,11 @@
+# Vivado / xsim
+xsim.dir/
+.Xil/
+*.jou
+*.log
+*.wdb
+*.pb
+*.str
+# build output
+build/
+obj_dir/
