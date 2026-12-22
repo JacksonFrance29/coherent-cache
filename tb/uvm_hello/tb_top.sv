@@ -18,6 +18,25 @@ int errors = 0;
 logic [7:0] expected = 0;
 
 
+class reg_txn;
+
+rand bit rst_n;
+rand bit clr;
+rand bit en;
+rand bit [7:0] d;
+
+function void print();
+        $display("rst_n=%b, clr=%b, en=%b, d=%b", rst_n, clr, en, d);
+endfunction
+
+endclass
+
+reg_txn tx;
+
+
+
+
+
 initial begin
 
     @(negedge clk);         //directed stimulus
@@ -59,19 +78,19 @@ initial begin
     end
 
     @(negedge clk);
-    rif.rst_n = 0;          //reset takes priority, q holds
+    rif.rst_n = 0;          //reset beats enable, q goes from 10101010 to 0
     rif.d = 8'b11111111;
     rif.clr = 0;
     rif.en = 1;
 
     @(posedge clk);
-    #1                      //en off and d changed, q must stay at 0
+    #1                      
     if(rif.q !== 8'b00000000)begin
         $error("rif.q = %0b, expected = 00000000", rif.q);
         errors = errors + 1;
     end
 
-    @(negedge clk);
+    @(negedge clk);         //en off and d changed, q must stay at 0
     rif.rst_n = 1;
     rif.en = 0;
     rif.d = 8'b10011001;
@@ -83,13 +102,16 @@ initial begin
         errors = errors + 1;
     end
 
+    tx = new();
    for(int i = 0; i<200; i++)begin                      //random stimulus vs expected
         @(negedge clk);
-        rif.rst_n = ($urandom_range(19) !== 0);
-        rif.clr = ($urandom_range(9) == 0);
-        rif.en = ($urandom_range(1) !== 0);
-        rif.d = ($urandom);
-    
+        if(!tx.randomize()) $fatal(1, "randomize failed");
+        rif.rst_n = tx.rst_n;
+        rif.clr = tx.clr;
+        rif.en = tx.en;
+        rif.d = tx.d;
+        if (i < 5) tx.print();
+
         if(!rif.rst_n) expected = '0;
         else if(rif.clr) expected = '0;
         else if(rif.en) expected = rif.d;
@@ -118,3 +140,4 @@ initial begin
     end
     endmodule
     
+
