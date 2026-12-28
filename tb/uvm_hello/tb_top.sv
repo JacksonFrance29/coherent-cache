@@ -1,4 +1,8 @@
 module tb_top;
+import hello_pkg::*;
+
+
+
 logic clk = 0;
 always #5 clk = ~clk;
 
@@ -18,18 +22,7 @@ int errors = 0;
 logic [7:0] expected = 0;
 
 
-class reg_txn;
 
-rand bit rst_n;
-rand bit clr;
-rand bit en;
-rand bit [7:0] d;
-
-function void print();
-        $display("rst_n=%b, clr=%b, en=%b, d=%b", rst_n, clr, en, d);
-endfunction
-
-endclass
 
 reg_txn tx;
 
