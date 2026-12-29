@@ -9,3 +9,4 @@ xsim.dir/
 # build output
 build/
 obj_dir/
+dfx_runtime.txt
