@@ -8,7 +8,7 @@ int full_cycles = 0, empty_cycles = 0;
 
 logic clk = 0;
 always #5 clk = ~clk;
-logic rst_n;
+logic rst_n = 0;
 logic push;
 logic pop;
 logic [WIDTH-1:0] wr_data;

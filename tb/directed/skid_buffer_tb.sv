@@ -1,7 +1,7 @@
 module skid_buffer_tb;
 localparam int WIDTH = 32;
 
-logic clk = 0, rst_n, in_valid, out_ready;
+logic clk = 0, rst_n = 0, in_valid, out_ready;
 logic [WIDTH - 1:0] in_data;
 logic in_ready, out_valid;
 logic [WIDTH-1:0] out_data;
@@ -13,6 +13,7 @@ logic [WIDTH-1:0] next_val = 1;
 
 always #5 clk = ~clk;
 skid_buffer #(.WIDTH(WIDTH)) dut (.*);
+bind skid_buffer skid_buffer_sva #(.WIDTH(WIDTH)) u_sva (.*);
 
 task automatic cycle(bit iv, logic [WIDTH-1:0] id, bit ordy, string what);
     @(negedge clk);
