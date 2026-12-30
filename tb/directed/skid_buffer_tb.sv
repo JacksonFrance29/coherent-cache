@@ -10,6 +10,31 @@ logic [WIDTH-1:0] model [$];
 int errors = 0, outs = 0;
 bit in_fire, out_fire;
 logic [WIDTH-1:0] next_val = 1;
+int stall_len = 0;
+
+covergroup cg_cycle;
+    cp_occ: coverpoint model.size(){
+        bins empty = {0};
+        bins one = {1};
+        bins full = {2};
+    }
+    cp_in: coverpoint in_fire;
+    cp_out: coverpoint out_fire;
+    x_fires: cross cp_in, cp_out;
+endgroup
+
+cg_cycle cg_c= new();
+
+covergroup cg_stall;
+    cp_stall: coverpoint stall_len{
+        bins one = {1};
+        bins short = {2,3};
+        bins long = {[4:$]};
+    }
+endgroup
+
+cg_stall cg_s = new();
+
 
 always #5 clk = ~clk;
 skid_buffer #(.WIDTH(WIDTH)) dut (.*);
@@ -47,6 +72,16 @@ task automatic cycle(bit iv, logic [WIDTH-1:0] id, bit ordy, string what);
     if(model.size() >2)begin
         $error("what = %s, model.size = %0d, expected <=2", what, model.size());
         errors = errors + 1;
+    end
+
+    cg_c.sample();
+
+    if(out_valid && !out_ready)begin
+        stall_len++;
+    end
+    else if(stall_len>0) begin
+        cg_s.sample();
+        stall_len = 0;
     end
 
     @(posedge clk);
@@ -142,6 +177,10 @@ initial begin
     else begin
         $display("ERRORS = %0d", errors);
     end
+
+    $display("cg_cycle coverage = %0.1f%%", cg_c.get_coverage());
+    $display("cg_stall coverage = %0.1f%%", cg_s.get_coverage());
+
 
     $finish;
 end
