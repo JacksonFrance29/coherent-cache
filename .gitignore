@@ -10,3 +10,4 @@ xsim.dir/
 build/
 obj_dir/
 dfx_runtime.txt
+xsim.covdb/
